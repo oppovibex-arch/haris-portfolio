@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haris Nursyamsito, on air</title>
+<meta name="claude:search" content="An interactive 3D portfolio website for a media implementation and media strategy professional. A rotating wall of TV screens shows his media analysis slides, which visitors can hover and open, and a 3D ratings landscape of red bars waves as they scroll through his career, brands, skills and contact details. Dark broadcast control room look in black, white and signal red, like a TV studio or WebGL showcase site.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* World: a broadcast control room at night. A WebGL video wall and ratings landscape live behind the page; text sits on solid black bands. */
+:root{color-scheme:dark;--bg:#070707;--ink:#f3f3f1;--mute:#9d9d99;--hair:#262625;--red:#ff1f45;--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-variation-settings:"wdth" 112;font-weight:800;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:clamp(32px,5vw,56px)}
+a{color:inherit;text-underline-offset:.2em}a:hover{color:var(--red)}
+::selection{background:var(--red);color:#fff}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.w{max-width:1240px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
+.num{font-variant-numeric:tabular-nums}
+html{scroll-padding-top:72px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+main{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<style>
+.load{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;transition:opacity .7s var(--ease),visibility .7s}
+.load.done{opacity:0;visibility:hidden}
+.load div{width:min(320px,70vw)}
+.load b{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:10px}
+.load b span:first-child{color:var(--red)}
+.load i{display:block;height:2px;background:var(--hair)}
+.load i s{display:block;height:100%;width:0;background:var(--red);transition:width .3s var(--ease)}
+</style>
+<div class="load" id="load"><div><b><span>● Going on air</span><span id="pct" class="num">0%</span></b><i><s id="bar"></s></i></div></div>
+
+<style>
+nav{position:fixed;top:0;left:0;right:0;z-index:10;mix-blend-mode:difference;color:#fff}
+nav .w{display:flex;align-items:center;gap:24px;height:64px}
+nav b{font-variation-settings:"wdth" 125;font-weight:900;font-size:18px;margin-right:auto;white-space:nowrap}
+nav .links{display:flex;gap:24px}
+nav a{text-decoration:none;font-weight:600;font-size:15px}
+@media(max-width:720px){nav .links{display:none}}
+.air{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;white-space:nowrap}
+.air i{width:9px;height:9px;border-radius:50%;background:#fff;animation:blink 1.6s steps(2,start) infinite}
+@keyframes blink{to{opacity:.25}}
+</style>
+<nav><div class="w"><b>Haris Nursyamsito</b><span class="links"><a href="#work">Work</a><a href="#experience">Experience</a><a href="#brands">Brands</a></span><a href="classic/" style="text-decoration:none;font-weight:600;font-size:15px">Classic</a><a class="air" href="#contact"><i></i>Open to work</a></div></nav>
+
+<main>
+<style>
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(28px,5vw,56px);pointer-events:none}
+.hero a,.hero button{pointer-events:auto}
+.hero h1{font-size:clamp(52px,11vw,160px);font-variation-settings:"wdth" 125;font-weight:900;letter-spacing:-.04em;line-height:.88}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 .ln span{display:inline-block;translate:0 105%;animation:rise 1.1s var(--ease) forwards}
+.hero h1 .ln:nth-child(2) span{animation-delay:.12s}
+@keyframes rise{to{translate:0 0}}
+.go .hero h1 .ln span{animation-play-state:running}
+.hero h1 .ln span{animation-play-state:paused}
+.hl{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.35)}
+.hl p{margin:0;max-width:32em;font-size:clamp(17px,1.6vw,20px);line-height:1.4}
+.hl p b{color:var(--red);font-weight:700}
+.hint{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.hint svg{animation:nudge 1.8s var(--ease) infinite}
+@keyframes nudge{50%{translate:0 5px}}
+.shade{position:absolute;inset:auto calc(50% - 50vw) 0;height:60%;background:linear-gradient(transparent,rgba(7,7,7,.92) 70%);z-index:-1;pointer-events:none}
+</style>
+<header class="hero w" style="position:relative">
+  <div class="shade"></div>
+  <h1><span class="ln"><span>Haris</span></span><span class="ln"><span>Nursyamsito</span></span></h1>
+  <div class="hl">
+    <p>Media implementation &amp; strategy. <b>15 years</b> putting consumer-health and FMCG brands on air, with budgets of around <b>IDR 100 billion</b> a year.</p>
+    <span class="hint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Scroll to fly through. Tap a screen to open it.</span>
+  </div>
+</header>
+
+<style>
+.band{background:var(--bg);position:relative}
+.sp{height:42vh}
+.figs .w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.fig{padding:clamp(28px,4vw,52px) 20px clamp(28px,4vw,52px) 0;border-right:1px solid var(--hair)}
+.fig+.fig{padding-left:20px}.fig:last-child{border-right:0}
+.fig strong{display:block;font-variation-settings:"wdth" 125;font-weight:900;font-size:clamp(40px,6vw,80px);line-height:1;letter-spacing:-.03em}
+.fig strong em{font-style:normal;color:var(--red)}
+.fig span{display:block;margin-top:10px;font-size:15px;line-height:1.35;color:var(--mute);max-width:16em}
+@media(max-width:820px){.figs .w{grid-template-columns:repeat(2,minmax(0,1fr))}.fig:nth-child(2){border-right:0}.fig:nth-child(3){padding-left:0}.fig:nth-child(-n+2){border-bottom:1px solid var(--hair)}}
+</style>
+<div class="sp"></div>
+<section class="band figs" aria-label="Key figures">
+  <div class="w num">
+    <div class="fig"><strong>IDR <em data-n="100">0</em>B</strong><span>Combined media budget managed every year, around</span></div>
+    <div class="fig"><strong><em data-n="15">0</em></strong><span>Years in media planning and implementation</span></div>
+    <div class="fig"><strong><em data-n="5">0</em></strong><span>Key brands run end to end at PT Tempo Promosi</span></div>
+    <div class="fig"><strong><em data-n="30">0</em>+</strong><span>Brands handled across agency and in-house work</span></div>
+  </div>
+</section>
+
+<style>
+.sec{padding-block:clamp(64px,9vw,112px)}
+.sec-h{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end;padding-bottom:22px;border-bottom:2px solid var(--ink)}
+.sec-h p{margin:0;color:var(--mute);max-width:34em}
+@media(max-width:720px){.sec-h{grid-template-columns:1fr}}
+.reel{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:28px 0 8px;scrollbar-width:thin;scrollbar-color:var(--red) var(--hair)}
+.reel figure{flex:0 0 min(540px,86%);margin:0;scroll-snap-align:start;cursor:zoom-in}
+.reel .img{overflow:hidden;aspect-ratio:948/528;background:#fff;outline:1px solid var(--hair)}
+.reel img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.reel figure:hover img{transform:scale(1.04)}
+.reel figcaption{padding-top:14px}
+.reel figcaption b{display:block;font-variation-settings:"wdth" 112;font-size:19px;line-height:1.2}
+.reel figcaption span{display:block;margin-top:6px;color:var(--mute);font-size:15px}
+.rn{display:flex;gap:10px;margin-top:12px}
+.rn button,.x{width:48px;height:48px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:transform .16s var(--ease),background .2s,color .2s}
+.rn button:hover,.x:hover{background:var(--ink);color:var(--bg)}.rn button:active,.x:active{transform:scale(.95)}
+</style>
+<section class="band sec" id="work"><div class="w">
+  <div class="sec-h"><h2>Selected work</h2><p>Media reviews, competitive analysis and campaign planning decks, the same slides playing on the wall above. Brand names, logos and figures are blurred to protect clients.</p></div>
+  <div class="reel" id="reel" tabindex="0" aria-label="Selected work slides"></div>
+  <div class="rn"><button id="prev" aria-label="Previous slide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><button id="next" aria-label="Next slide"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></div>
+</div></section>
+
+<div class="sp" style="height:60vh"></div>
+
+<style>
+.plan{margin-top:28px}
+.yrs,.row{display:grid;grid-template-columns:minmax(120px,26%) minmax(0,1fr);align-items:center}
+.yrs{font-size:13px;color:var(--mute);border-bottom:1px solid var(--hair)}
+.yrs div:last-child{display:grid;grid-template-columns:repeat(20,minmax(0,1fr))}
+.yrs div:last-child span{padding:8px 0 8px 4px;border-left:1px solid var(--hair)}
+.row{border-bottom:1px solid var(--hair);min-height:60px}
+.row .lab{padding:10px 14px 10px 0;font-size:15px;font-weight:700;line-height:1.3}
+.track{position:relative;height:100%;min-height:60px;background:repeating-linear-gradient(90deg,var(--hair) 0 1px,transparent 1px calc(100%/20))}
+.bar{position:absolute;top:50%;height:26px;translate:0 -50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden;clip-path:inset(0 100% 0 0);transition:clip-path 1.1s var(--ease)}
+.bar.r{background:var(--red);color:#fff;box-shadow:0 0 28px rgba(255,31,69,.45)}
+.in .bar{clip-path:inset(0 0 0 0)}
+.bar .s{display:none}
+.tt{margin:40px 0 0;padding:0;list-style:none}
+.tt>li{display:grid;grid-template-columns:minmax(0,26%) minmax(0,1fr);gap:24px;padding:clamp(24px,3vw,36px) 0;border-top:1px solid var(--hair)}
+.tt .when{font-variation-settings:"wdth" 125;font-weight:900;font-size:clamp(26px,3.4vw,44px);line-height:1;letter-spacing:-.03em}
+.tt .when small{display:block;margin-top:8px;font-size:14px;font-weight:500;letter-spacing:0;color:var(--mute);font-variation-settings:"wdth" 100}
+.tt h3{font-size:clamp(21px,2.2vw,26px)}
+.tt .co{margin:4px 0 14px;font-weight:600;color:var(--red)}
+.tt ul{margin:0;padding-left:1.1em;max-width:62ch;color:#d6d6d2}
+.tt ul li{padding-bottom:6px}
+.tt .b{margin-top:12px;color:var(--mute);font-size:15px}
+@media(max-width:720px){.tt>li{grid-template-columns:1fr;gap:12px}}
+@media(max-width:600px){.yrs div:last-child span:nth-child(even){visibility:hidden}.bar{font-size:12px;padding:0 6px}.bar .f{display:none}.bar .s{display:inline}}
+</style>
+<section class="band sec" id="experience"><div class="w">
+  <div class="sec-h"><h2>Experience</h2><p>Read it like a media plan: one flight per role, from IT support to twelve years running the media desk.</p></div>
+  <div class="plan num" id="plan"><div class="yrs"><div></div><div id="years"></div></div></div>
+  <ol class="tt num" id="jobs"></ol>
+</div></section>
+
+<style>
+.mq{overflow:hidden;padding-block:clamp(28px,4vw,48px);border-block:1px solid var(--hair);-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq div{display:flex;gap:48px;width:max-content;animation:slide 50s linear infinite}
+.mq:hover div{animation-play-state:paused}
+.mq span{font-variation-settings:"wdth" 125;font-weight:900;font-size:clamp(34px,5vw,64px);letter-spacing:-.03em;white-space:nowrap;color:transparent;-webkit-text-stroke:1px #6d6d6a}
+.mq span.k{color:var(--ink);-webkit-text-stroke:0}
+@keyframes slide{to{translate:-50% 0}}
+.brands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(20px,3vw,40px);padding-top:36px}
+.brands h3{font-size:15px;font-variation-settings:"wdth" 100;font-weight:700;padding-bottom:10px;border-bottom:1px solid var(--ink);margin-bottom:12px}
+.brands ul{margin:0;padding:0;list-style:none;font-variation-settings:"wdth" 112;font-weight:700;font-size:clamp(18px,1.8vw,22px);line-height:1.4}
+.brands li.k{color:var(--red)}
+@media(max-width:820px){.brands{grid-template-columns:1fr;gap:32px}}
+</style>
+<section class="band sec" id="brands">
+  <div class="w"><div class="sec-h"><h2>Brands handled</h2><p>Pharma, FMCG, banking, automotive and tech. The five key brands of the Tempo Promosi years are marked in red.</p></div></div>
+  <div class="mq" aria-hidden="true" style="margin-top:36px"><div id="mq"></div></div>
+  <div class="w"><div class="brands" id="brandlist"></div></div>
+</section>
+
+<style>
+.kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);padding-top:28px}
+.kit h3{font-size:15px;font-variation-settings:"wdth" 100;font-weight:700;margin-bottom:6px}
+.kit ul{margin:0;padding:0;list-style:none}
+.kit li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--hair);font-size:17px}
+.kit li span{color:var(--mute);font-size:14px;text-align:right}
+.edu{margin-top:36px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.edu div{border:1px solid var(--hair);padding:22px 24px}
+.edu b{display:block;font-variation-settings:"wdth" 112;font-size:19px}
+.edu span{color:var(--mute);font-size:15px}
+@media(max-width:720px){.kit,.edu{grid-template-columns:1fr}}
+</style>
+<section class="band sec" id="skills"><div class="w">
+  <div class="sec-h"><h2>Skills and tools</h2><p>The craft behind the plan: from budget splits to the post-buy report.</p></div>
+  <div class="kit"><div><h3>Core skills</h3><ul id="skills-l"></ul></div><div><h3>Tools</h3><ul id="tools-l"></ul></div></div>
+  <div class="edu"><div><b>Bachelor's degree, Informatics Engineering</b><span>Universitas Budi Luhur, 2003 to 2007</span></div><div><b>Languages</b><span>Indonesian, professional. English, intermediate.</span></div></div>
+</div></section>
+
+<div class="sp" style="height:70vh"></div>
+
+<style>
+.contact{background:var(--red);color:#fff}
+.contact .w{padding-block:clamp(56px,8vw,104px) clamp(32px,5vw,56px)}
+.contact h2{font-size:clamp(44px,8vw,112px);font-variation-settings:"wdth" 125;font-weight:900;letter-spacing:-.04em;line-height:.92;max-width:11ch}
+.lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:clamp(32px,5vw,56px);border-top:2px solid #fff;padding-top:22px}
+.lines small{display:block;font-size:14px;opacity:.85}
+.lines a,.lines p{display:inline-block;margin:4px 0 0;font-variation-settings:"wdth" 112;font-weight:700;font-size:clamp(18px,1.9vw,23px);overflow-wrap:anywhere;color:#fff}
+.copy{display:block;margin-top:12px;min-height:44px;padding:0 16px;border:2px solid #fff;background:transparent;color:#fff;font:700 14px Archivo,sans-serif;cursor:pointer;transition:transform .16s var(--ease),background .2s,color .2s}
+.copy:hover{background:#fff;color:var(--red)}.copy:active{transform:scale(.97)}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:clamp(40px,6vw,72px);padding-top:18px;border-top:1px solid rgba(255,255,255,.5);font-size:13px}
+@media(max-width:820px){.lines{grid-template-columns:1fr}}
+</style>
+<section class="contact" id="contact"><div class="w">
+  <h2>Let's put your brand on air.</h2>
+  <div class="lines">
+    <div><small>Email</small><a href="mailto:harisnursyamsitop@gmail.com">harisnursyamsitop@gmail.com</a><button class="copy" id="copy" type="button">Copy email</button></div>
+    <div><small>Phone and WhatsApp</small><a href="https://wa.me/6285697354558">0856 9735 4558</a></div>
+    <div><small>Based in</small><p>Jakarta, Indonesia</p></div>
+  </div>
+  <footer><span>Haris Nursyamsito, media implementation and strategy</span><span>Open to assistant manager and manager roles</span></footer>
+</div></section>
+</main>
+
+<style>
+.lb{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:clamp(16px,4vw,48px);opacity:0;visibility:hidden;transition:opacity .3s var(--ease),visibility .3s}
+.lb.on{opacity:1;visibility:visible}
+.lb figure{margin:0;width:min(1100px,100%);transform:scale(.96);transition:transform .35s var(--ease)}
+.lb.on figure{transform:scale(1)}
+.lb img{display:block;width:100%;height:auto;background:#fff}
+.lb figcaption{display:flex;justify-content:space-between;gap:20px;align-items:start;padding-top:16px}
+.lb figcaption b{display:block;font-variation-settings:"wdth" 112;font-size:20px}
+.lb figcaption span{color:var(--mute)}
+</style>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Slide preview"><figure><img id="lbi" alt=""><figcaption><div><b id="lbt"></b><span id="lbd"></span></div><button class="x" id="lbx" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></figcaption></figure></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const work=[
+ ['trend','TV performance trend, adult cluster','Weekly channel-share tracking from Nielsen Arianna, flagging Ramadhan and event spikes to time flights.'],
+ ['spend','TV spending, analgesic category','Year-on-year spend by brand across headache, cough, flu and rheumatism, to see where rivals moved budget.'],
+ ['headache','TV spending, headache category','Competitor spend against our brand, with the up and down calls that set the next period budget.'],
+ ['pressure','Presence versus pressure','Active weeks against weekly GRPs per brand: always-on presence against burst pressure.'],
+ ['minute','Minute-by-minute Ramadhan, moms cluster','Sahur and iftar audience curves by channel, used to pick the programmes that held moms.'],
+ ['postbuy','Post-buy Ramadhan review','Actual CPRP by programme against the special-buy KPI, with the programmes to keep.']
+];
+const $=id=>document.getElementById(id);
+
+/* lightbox */
+const lb=$('lb');let lastFocus=null;
+const openLB=i=>{const [f,t,d]=work[i];$('lbi').src=f+'.jpg';$('lbi').alt=t+' slide';$('lbt').textContent=t;$('lbd').textContent=d;lastFocus=document.activeElement;lb.classList.add('on');$('lbx').focus()};
+const closeLB=()=>{lb.classList.remove('on');lastFocus&&lastFocus.focus()};
+$('lbx').addEventListener('click',closeLB);
+lb.addEventListener('click',e=>{if(e.target===lb)closeLB()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('on'))closeLB()});
+
+/* reel */
+const reel=$('reel');
+reel.innerHTML=work.map(([f,t,d],i)=>`<figure data-i="${i}"><div class="img"><img src="${f}.jpg" alt="${t} slide" loading="lazy" width="948" height="528"></div><figcaption><b>${t}</b><span>${d}</span></figcaption></figure>`).join('');
+reel.addEventListener('click',e=>{const f=e.target.closest('figure');if(f)openLB(+f.dataset.i)});
+const step=d=>{const f=reel.querySelector('figure');reel.scrollBy({left:d*(f.offsetWidth+20),behavior:'smooth'})};
+$('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
+reel.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}});
+
+/* career plan */
+const Y0=2007,span=20;
+const roles=[{t:'IT Staff',s:2007.92,e:2008.8,n:'IT'},{t:'Helpdesk',s:2008.84,e:2011.2,n:'Helpdesk'},{t:'Media Planner',s:2011.25,e:2014.25,n:'Media Planner'},{t:'Asst. Manager, Media Implementation',s:2014.25,e:2026.95,n:'PT Tempo Promosi',m:'2014 to 2026',r:1}];
+$('years').innerHTML=Array.from({length:span},(_,i)=>`<span>${String(Y0+i).slice(2)}</span>`).join('');
+$('plan').insertAdjacentHTML('beforeend',roles.map((r,i)=>`<div class="row"><div class="lab">${r.t}</div><div class="track"><div class="bar${r.r?' r':''}" style="left:${(r.s-Y0)/span*100}%;width:${(r.e-r.s)/span*100}%;transition-delay:${i*140}ms"><span class="f">${r.n}</span><span class="s">${r.m||''}</span></div></div></div>`).join(''));
+
+const jobs=[
+ {y:'2014–2026',d:'12 years',t:'Assistant Manager, Media Implementation',c:'PT Tempo Promosi',p:['Managed combined media budgets of around IDR 100 billion a year across five key brands: Bodrex, Hemaviton, Oskadon, Total Care Mouthwash and NEO Rheumacyl, in conventional and digital media.','Delivered media execution that kept key brands such as Bodrex at market-leader position in their categories.','Built long-term client relationships and worked with marketing teams on brand insight and competitor tracking, so execution could be delegated well to the team.','Analysed what each marketing team needed and set the next steps to reach every brand target.','Followed media trends to optimise how campaign budgets were split between conventional and digital.']},
+ {y:'2011–2014',d:'3 years',t:'Media Planner',c:'PT Kaswall',p:['Prepared complex long-term media plans; researched, analysed and summarised planning data, presenting charts and statistics to clients.','Presented campaign reports with data analysis and competitor tracking.','Handled campaign monitoring, strategic planning, campaign previews and media update reviews.','Built media schedules across TV, radio, newspaper, magazine and digital.'],b:'Media tools: Adquest Nielsen, Arianna Nielsen, Roy Morgan.'},
+ {y:'2008–2011',d:'2 years 5 months',t:'Helpdesk',c:'PT G4S Euronet Indonesia',p:['Analysed network information to forecast trends and recommended actions to prevent problems and optimise performance.','Supported customers with CMS password requests and relayed customer information to other departments.']},
+ {y:'2007–2008',d:'11 months',t:'IT Staff',c:'PT Fashion Warehouse',p:['Troubleshot computers, installed LAN and internet connections, hardware and software.']}
+];
+$('jobs').innerHTML=jobs.map(j=>`<li><div class="when">${j.y}<small>${j.d}</small></div><div><h3>${j.t}</h3><p class="co">${j.c}</p><ul>${j.p.map(x=>`<li>${x}</li>`).join('')}</ul>${j.b?`<p class="b">${j.b}</p>`:''}</div></li>`).join('');
+
+/* brands */
+const key=['Bodrex','Hemaviton','Oskadon','Total Care Mouthwash','NEO Rheumacyl'];
+const groups=[['PT Tempo Promosi, Indonesia',['Bodrex','NEO Rheumacyl','Oskadon','Hemaviton','Neodulax','Herbalax','Total Care Mouthwash','Tempo Corporate']],['Tempo International Brand Group',['Sudrex','Tempovate','My Baby Malaysia','My Baby Philippines','Marina Malaysia','Marina Philippines','Hemaviton Malaysia']],['PT Kaswall, agency clients',['Clas Mild','Djinggo Plus','Aora TV','Lactacyd','Joinfit','Physohex','Bank Mega','Mayora','Mercedes-Benz','Lenovo','Piaggio','Nexmedia','BlueScope']]];
+$('brandlist').innerHTML=groups.map(([h,l])=>`<div><h3>${h}</h3><ul>${l.map(b=>`<li${key.includes(b)?' class="k"':''}>${b}</li>`).join('')}</ul></div>`).join('');
+const all=groups.flatMap(g=>g[1]);
+const mqh=all.map(b=>`<span${key.includes(b)?' class="k"':''}>${b}</span>`).join('');
+$('mq').innerHTML=mqh+mqh;
+
+const skills=[['Media implementation','Execution'],['Media planning','Strategy'],['Media budget management','~IDR 100B a year'],['Conventional and digital media','TV, radio, print, OOH, digital'],['Client relationship management','Long-term'],['Competitor analysis','SOV, spend, GRP'],['Data analysis','Ratings and spend'],['Cross-team communication','Marketing and agency']];
+const tools=[['Nielsen Arianna','TV ratings'],['Adquest Nielsen','Ad spend'],['SYSad','Media data'],['Roy Morgan','Audience research'],['Tableau','Dashboards'],['Google Ads and Facebook Ads','Digital buying'],['Excel, Word, PowerPoint','Daily work']];
+const li=a=>a.map(([x,y])=>`<li>${x}<span>${y}</span></li>`).join('');
+$('skills-l').innerHTML=li(skills);$('tools-l').innerHTML=li(tools);
+
+/* reveal + counters */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const count=el=>{const n=+el.dataset.n;if(reduce){el.textContent=n;return}const t0=performance.now();const tick=t=>{const k=Math.min(1,(t-t0)/1400);el.textContent=Math.round(n*(1-Math.pow(1-k,4)));if(k<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;if(el.dataset.n)count(el);else el.classList.add('in');io.unobserve(el)}),{threshold:.35});
+document.querySelectorAll('[data-n],#plan').forEach(el=>io.observe(el));
+
+const cb=$('copy');
+cb.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('harisnursyamsitop@gmail.com');cb.textContent='Copied'}catch(e){cb.textContent='Select the address above to copy'}setTimeout(()=>cb.textContent='Copy email',2200)});
+
+/* ---------- WebGL: video wall + ratings landscape ---------- */
+const load=$('load');
+const finish=()=>{load.classList.add('done');document.body.classList.add('go')};
+let started=false;
+const start=()=>{
+ if(started)return;started=true;
+ if(!window.THREE){finish();return}
+ const T=THREE,cv=$('gl');
+ let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:false,powerPreference:'high-performance'})}catch(e){finish();return}
+ R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x070707);
+ const S=new T.Scene();S.fog=new T.Fog(0x070707,9,30);
+ const C=new T.PerspectiveCamera(42,1,.1,100);
+ const mobile=innerWidth<720;
+
+ /* ratings landscape: instanced bars */
+ const N=mobile?28:44,gap=.36;
+ const geo=new T.BoxGeometry(.26,1,.26);geo.translate(0,.5,0);
+ const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.5,metalness:.2});
+ const bars=new T.InstancedMesh(geo,mat,N*N);
+ const col=new T.Color(),dm=new T.Object3D(),base=[];
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=(i-N/2)*gap,z=(j-N/2)*gap;base.push([x,z]);}
+ bars.instanceColor=new T.InstancedBufferAttribute(new Float32Array(N*N*3),3);
+ const land=new T.Group();land.add(bars);land.position.set(0,-3.2,-2);S.add(land);
+
+ S.add(new T.AmbientLight(0xffffff,.7));
+ const key=new T.DirectionalLight(0xffffff,.9);key.position.set(4,8,6);S.add(key);
+ const redL=new T.PointLight(0xff1f45,2.4,30,1);redL.position.set(0,1,2);S.add(redL);
+
+ /* video wall: ring of screens */
+ const wall=new T.Group();S.add(wall);
+ const screens=[],TL=new T.TextureLoader(),files=work.map(w=>w[0]);
+ let loaded=0;const total=files.length;
+ const prog=()=>{loaded++;const p=Math.round(loaded/total*100);$('pct').textContent=p+'%';$('bar').style.width=p+'%';if(loaded>=total)setTimeout(finish,250)};
+ const tex=files.map(f=>{const t=TL.load(f+'.jpg',prog,undefined,prog);t.anisotropy=4;if(T.sRGBEncoding)t.encoding=T.sRGBEncoding;return t});
+ const rows=mobile?2:3,cols=12,rad=mobile?5.2:6.4,w=1.9,h=w*528/948;
+ const frameG=new T.PlaneGeometry(w+.06,h+.06),scrG=new T.PlaneGeometry(w,h);
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+  const k=(r*cols+c+r*2)%total,a=c/cols*Math.PI*2+r*.26;
+  const g=new T.Group();
+  const fr=new T.Mesh(frameG,new T.MeshBasicMaterial({color:0x2a2a28}));fr.position.z=-.01;
+  const m=new T.Mesh(scrG,new T.MeshBasicMaterial({map:tex[k],toneMapped:false}));m.userData={k,g};
+  g.add(fr,m);g.position.set(Math.sin(a)*rad,(r-(rows-1)/2)*(h+.22)+.6,Math.cos(a)*rad);g.lookAt(0,g.position.y,0);g.rotateY(Math.PI);
+  g.userData={s:1,ts:1,fr};wall.add(g);screens.push(m);
+ }
+ /* red "on air" dust */
+ const pc=mobile?500:1100,pp=new Float32Array(pc*3);
+ for(let i=0;i<pc;i++){pp[i*3]=(Math.random()-.5)*26;pp[i*3+1]=(Math.random()-.5)*14;pp[i*3+2]=(Math.random()-.5)*26}
+ const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pp,3));
+ const dust=new T.Points(pg,new T.PointsMaterial({color:0xff1f45,size:.035,transparent:true,opacity:.75,depthWrite:false}));S.add(dust);
+
+ const size=()=>{const W=innerWidth,H=innerHeight;R.setSize(W,H,false);C.aspect=W/H;C.updateProjectionMatrix()};
+ size();addEventListener('resize',size);
+
+ const ray=new T.Raycaster(),mp=new T.Vector2(9,9);let mx=0,my=0,hover=null,downAt=null;
+ addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;mp.set(mx,-my)});
+ cv.style.pointerEvents='none';
+ const pick=()=>{ray.setFromCamera(mp,C);const h=ray.intersectObjects(screens)[0];return h&&h.object};
+ const hero=document.querySelector('.hero');
+ hero.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]});
+ hero.addEventListener('click',e=>{if(e.target.closest('a,button'))return;if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>8)return;mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight*2-1));const o=pick();if(o)openLB(o.userData.k)});
+
+ let sp=0,spT=0,rot=0,vel=0,lastY=scrollY;
+ const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+ const clock=new T.Clock();
+ const frame=()=>{
+  const t=clock.getElapsedTime(),dt=Math.min(clock.getDelta(),.05);
+  const max=document.documentElement.scrollHeight-innerHeight;spT=max>0?scrollY/max:0;sp+=(spT-sp)*.08;
+  const dy=scrollY-lastY;lastY=scrollY;vel+=(dy*.0008-vel)*.1;
+  rot+=(reduce?0:.0016)+vel;wall.rotation.y=rot+mx*.25;wall.rotation.x+=((my*.08)-wall.rotation.x)*.05;
+
+  /* camera path: wall -> dive down to landscape -> pull back wide */
+  const a=ss(0,.18,sp),b=ss(.18,.55,sp),c=ss(.6,1,sp);
+  C.position.set(mx*.6,.6-a*.4+b*4.2+c*2.2,(mobile?12.5:10.5)-a*1.5+b*.5+c*3.5);
+  C.lookAt(0,.4-a*.2-b*3.8-c*.4,-2*b);
+  wall.position.y=b*8;
+  wall.scale.setScalar(1-b*.3);
+
+  /* hover */
+  hover=sp<.12?pick():null;
+  document.body.style.cursor=hover?'zoom-in':'';
+  for(const s of screens){const g=s.userData.g;g.userData.ts=s===hover?1.18:1;g.userData.s+=(g.userData.ts-g.userData.s)*.15;g.scale.setScalar(g.userData.s);g.userData.fr.material.color.set(s===hover?0xff1f45:0x2a2a28)}
+
+  /* landscape waves: like GRP curves rolling across the board */
+  const amp=.35+b*1.6+c*.6,sp2=reduce?0:t;
+  for(let i=0;i<base.length;i++){
+   const [x,z]=base[i],d=Math.hypot(x+mx*2,z-my*2);
+   const v=Math.max(.04,(Math.sin(x*.9+sp2*1.1)*Math.cos(z*.7-sp2*.8)*.5+.5)*amp+Math.max(0,1.6-d)*.9*b+Math.sin(d*2.2-sp2*2.4)*.12);
+   dm.position.set(x,0,z);dm.scale.set(1,v,1);dm.updateMatrix();bars.setMatrixAt(i,dm.matrix);
+   const hot=Math.pow(Math.min(1,v/(.9+amp*.9)),2.6);col.setRGB(.11+hot*.89,.11-hot*.04,.12+hot*.1);bars.setColorAt(i,col);
+  }
+  bars.instanceMatrix.needsUpdate=true;bars.instanceColor.needsUpdate=true;
+  land.rotation.y=(reduce?0:t*.03)+mx*.1;
+  dust.rotation.y=t*.01;dust.position.y=-sp*3;
+  redL.position.x=mx*4;redL.position.z=2-my*2;redL.position.y=1-b*2;
+  R.render(S,C);
+  if(!document.hidden)requestAnimationFrame(frame);
+ };
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){clock.getDelta();requestAnimationFrame(frame)}});
+ requestAnimationFrame(frame);
+ setTimeout(finish,6000);
+};
+if(document.readyState==='complete')start();else addEventListener('load',start);
+setTimeout(()=>{if(!started)start()},4000);
+}
+</script>
+</body>
+</html>
